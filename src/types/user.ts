@@ -43,7 +43,7 @@ export interface User {
   cacNumber?: string;
   ninNumber?: string;
   merchantVerificationCode?: string;
-  corporateBiz: CorporateBiz;
+  corporateBiz: string;
   bvnVerified: boolean;
   ninVerified: boolean;
   isBlocked: boolean;
@@ -61,11 +61,11 @@ export interface User {
   usdtBalance: number;
   upgradeType?: UpgradeType;
   applicationStatus?:
-    | null
-    | "not_submitted"
-    | "pending"
-    | "approved"
-    | "rejected";
+  | null
+  | "not_submitted"
+  | "pending"
+  | "approved"
+  | "rejected";
   rejectionReason?: string;
   usdAccountNumber?: string;
   isOnApprovedList?: boolean;

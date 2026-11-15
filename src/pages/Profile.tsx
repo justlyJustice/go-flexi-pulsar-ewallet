@@ -28,6 +28,7 @@ import toast from "react-hot-toast";
 import CorporateKYCForm from "../components/kyc/Corporate";
 import { CorporateFormData } from "../components/kyc/type";
 import { addCorporative } from "../services/corporative";
+import { updateBusinessName } from "../services/user";
 
 const Profile: React.FC = () => {
   const { user, updateUser, logout } = useAuthStore();
@@ -44,6 +45,11 @@ const Profile: React.FC = () => {
   const [successMessage, setSuccessMessage] = useState("");
   const [isAddingCorporative, setIsAddingCorporative] = useState(false);
   const [showCorporateForm, setShowCorporateForm] = useState(false);
+  const [showCooperativeNameModal, setShowCooperativeNameModal] =
+    useState(false);
+  const [cooperativeBusinessName, setCooperativeBusinessName] = useState("");
+  const [isUpdatingCooperativeName, setIsUpdatingCooperativeName] =
+    useState(false);
   const [corporateFormData, setCorporateFormData] = useState<CorporateFormData>(
     {
       number: "",
@@ -146,6 +152,56 @@ const Profile: React.FC = () => {
     // setCertificateFile(null);
   };
 
+  const handleUpdateCooperativeName = async (
+    event: React.FormEvent<HTMLFormElement>,
+  ) => {
+    event.preventDefault();
+
+    const name = cooperativeBusinessName.trim();
+    const corporateBusinessId = user?.corporateBiz as string;
+
+    if (!name || !corporateBusinessId) return;
+
+    setIsUpdatingCooperativeName(true);
+
+    try {
+      const response = await updateBusinessName(name, corporateBusinessId);
+
+      if (!response.ok) {
+        if (response?.status === 400) {
+          toast.success("Cooperative business already updated.");
+          return setShowCooperativeNameModal(false);
+        }
+
+        toast.error(
+          response?.data?.error! ||
+            "Failed to update cooperative business name.",
+        );
+        return;
+      }
+
+      toast.success(
+        response?.data?.message ||
+          "Cooperative business name updated successfully.",
+      );
+
+      setShowCooperativeNameModal(false);
+
+      // updateUser({
+      //   corporateBiz: {
+      //     ...user.corporateBiz,
+      //     businessName: name,
+      //   },
+      // });
+      // toast.success("Cooperative business name updated successfully.");
+    } catch (error) {
+      console.error("Failed to update cooperative business name:", error);
+      toast.error("Failed to update cooperative business name.");
+    } finally {
+      setIsUpdatingCooperativeName(false);
+    }
+  };
+
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
@@ -213,20 +269,107 @@ const Profile: React.FC = () => {
         <div className="flex items-center justify-between mb-4">
           <div>
             <h3 className="text-lg font-semibold text-gray-900">
-              Add Another Cooperative
+              Cooperative Businesses
             </h3>
             <p className="text-sm text-gray-500">
-              Add new cooperative/business.
+              Manage your cooperative business details.
             </p>
           </div>
-          <button
-            onClick={() => setShowCorporateForm(true)}
-            className="btn btn-primary flex items-center gap-2"
-          >
-            <Plus size={18} />
-            Add Cooperative
-          </button>
+
+          <div className="flex flex-wrap justify-end gap-2">
+            {/* {user?.corporateBiz?._id && ( */}
+            <button
+              type="button"
+              onClick={() => {
+                // setCooperativeBusinessName(
+                //   user.corporateBiz.businessName || "",
+                // );
+                setShowCooperativeNameModal(true);
+              }}
+              className="btn btn-outline text-sm"
+            >
+              Update Business Name
+            </button>
+            {/* )} */}
+
+            <button
+              type="button"
+              onClick={() => setShowCorporateForm(true)}
+              className="btn btn-primary flex items-center gap-2"
+            >
+              <Plus size={10} />
+              Add Cooperative
+            </button>
+          </div>
         </div>
+
+        {showCooperativeNameModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4">
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="cooperative-name-title"
+              className="w-full max-w-md rounded-lg bg-white"
+            >
+              <div className="flex items-center justify-between border-b border-gray-200 p-4">
+                <h3
+                  id="cooperative-name-title"
+                  className="text-lg font-semibold text-gray-900"
+                >
+                  Update Cooperative Business Name
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setShowCooperativeNameModal(false)}
+                  disabled={isUpdatingCooperativeName}
+                  aria-label="Close"
+                  className="text-gray-400 hover:text-gray-600 disabled:opacity-50"
+                >
+                  <X size={24} />
+                </button>
+              </div>
+
+              <form onSubmit={handleUpdateCooperativeName} className="p-6">
+                <label
+                  htmlFor="cooperative-business-name"
+                  className="mb-1 block text-sm font-medium text-gray-700"
+                >
+                  Cooperative Business Name
+                </label>
+                <input
+                  id="cooperative-business-name"
+                  type="text"
+                  value={cooperativeBusinessName}
+                  onChange={(event) =>
+                    setCooperativeBusinessName(event.target.value)
+                  }
+                  className="input"
+                  placeholder="Enter cooperative business name"
+                  required
+                  maxLength={100}
+                />
+
+                <div className="mt-6 flex justify-end gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setShowCooperativeNameModal(false)}
+                    disabled={isUpdatingCooperativeName}
+                    className="btn btn-outline"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isUpdatingCooperativeName}
+                    className="btn btn-primary"
+                  >
+                    {isUpdatingCooperativeName ? "Updating..." : "Save Name"}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
 
         {showCorporateForm && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
@@ -1075,15 +1218,24 @@ const Profile: React.FC = () => {
                           <VerificationStatus state={user?.isKYC} type="nin" />
                         )}
 
-                        {user?.tier === "merchant" &&
-                          (user?.cacVerified ||
-                            (user.corporateBiz &&
-                              user.corporateBiz.status === "verified")) && (
+                        {user?.tier === "merchant" && user?.cacVerified && (
+                          <VerificationStatus
+                            state={user?.isKYC}
+                            type="nin & cac/legal search"
+                          />
+                        )}
+
+                        {/* {user?.tier === "merchant" &&
+                          (user?.cacVerified && 
+                            // (user.corporateBiz &&
+                              // user.corporateBiz.status === "verified")) 
+                              // &&
+                               (
                             <VerificationStatus
                               state={user?.isKYC}
                               type="nin & cac/legal search"
                             />
-                          )}
+                          )} */}
 
                         {user?.tier === "business" && (
                           <div className="border border-gray-200 rounded-lg overflow-hidden">

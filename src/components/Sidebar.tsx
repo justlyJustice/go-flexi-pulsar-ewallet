@@ -177,7 +177,7 @@ const Sidebar: React.FC = () => {
       icon: <Users size={20} />,
       label: "Beneficiaries",
       isActive: location.pathname === "/beneficiaries",
-      tier: ["merchant"],
+      // tier: ["", "", "merchant"],
     },
     {
       path: "/profile",
