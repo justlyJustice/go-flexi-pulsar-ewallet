@@ -1,4 +1,5 @@
 import client from "./client";
+
 import { CorporateKyc } from "./kyc";
 
 export const addCorporative = (data: CorporateKyc) => {
@@ -18,5 +19,5 @@ export const addCorporative = (data: CorporateKyc) => {
     cooperativeType: data.cooperativeType,
   };
 
-  return client.post("/corporate-businesses/", formData);
+  return client.post("/corporate-businesses", formData);
 };

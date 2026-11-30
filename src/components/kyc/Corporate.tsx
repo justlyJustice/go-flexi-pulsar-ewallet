@@ -22,14 +22,18 @@ const CorporateKYCForm = ({
           name: "SMEDAN",
           key: "smedan",
         };
+
   const soloType =
-    // action === "add"
-    //   ? { name: "" }
-    // :
-    {
-      name: "COOPERATIVE MEMBER",
-      key: "cooperative-member",
-    };
+    action === "add"
+      ? null
+      : // action === "add"
+        //   ? { name: "" }
+        // :
+        {
+          name: "COOPERATIVE MEMBER",
+          key: "cooperative-member",
+        };
+
   const corporateTypes = [
     busSmedanType,
     {
@@ -40,7 +44,7 @@ const CorporateKYCForm = ({
       name: "SOLO COOPERATIVE",
       key: "solo-cooperative",
     },
-    // soloType,
+    soloType,
   ];
 
   // const banks = useBankStore((state) => state.banks);
@@ -223,7 +227,7 @@ const CorporateKYCForm = ({
         value={formData.cooperativeType}
       >
         {corporateTypes
-          .filter((type) => type.name !== "")
+          .filter((type) => type !== null)
           .map((cType, i) => (
             <option key={i} value={cType.key}>
               {cType.name}
