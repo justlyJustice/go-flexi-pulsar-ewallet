@@ -170,6 +170,7 @@ const Profile: React.FC = () => {
       if (!response.ok) {
         if (response?.status === 400) {
           toast.success("Cooperative business already updated.");
+          setCooperativeBusinessName("");
           return setShowCooperativeNameModal(false);
         }
 
@@ -186,6 +187,7 @@ const Profile: React.FC = () => {
       );
 
       setShowCooperativeNameModal(false);
+      setCooperativeBusinessName("");
 
       // updateUser({
       //   corporateBiz: {
@@ -266,7 +268,7 @@ const Profile: React.FC = () => {
 
     return (
       <div className="mt-6 border-t border-gray-200 pt-6">
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center justify-between mb-4 max-sm:flex-col max-sm:gap-3">
           <div>
             <h3 className="text-lg font-semibold text-gray-900">
               Cooperative Businesses
@@ -277,27 +279,27 @@ const Profile: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap justify-end gap-2">
-            {/* {user?.corporateBiz?._id && ( */}
-            <button
-              type="button"
-              onClick={() => {
-                // setCooperativeBusinessName(
-                //   user.corporateBiz.businessName || "",
-                // );
-                setShowCooperativeNameModal(true);
-              }}
-              className="btn btn-outline text-sm"
-            >
-              Update Business Name
-            </button>
-            {/* )} */}
+            {user?.corporateBiz && (
+              <button
+                type="button"
+                onClick={() => {
+                  // setCooperativeBusinessName(
+                  //   user.corporateBiz.businessName || "",
+                  // );
+                  setShowCooperativeNameModal(true);
+                }}
+                className="btn btn-outline text-sm"
+              >
+                Update Business Name
+              </button>
+            )}
 
             <button
               type="button"
               onClick={() => setShowCorporateForm(true)}
               className="btn btn-primary flex items-center gap-2"
             >
-              <Plus size={10} />
+              <Plus size={18} />
               Add Cooperative
             </button>
           </div>
@@ -318,9 +320,13 @@ const Profile: React.FC = () => {
                 >
                   Update Cooperative Business Name
                 </h3>
+
                 <button
                   type="button"
-                  onClick={() => setShowCooperativeNameModal(false)}
+                  onClick={() => {
+                    setShowCooperativeNameModal(false);
+                    setCooperativeBusinessName("");
+                  }}
                   disabled={isUpdatingCooperativeName}
                   aria-label="Close"
                   className="text-gray-400 hover:text-gray-600 disabled:opacity-50"
@@ -336,6 +342,7 @@ const Profile: React.FC = () => {
                 >
                   Cooperative Business Name
                 </label>
+
                 <input
                   id="cooperative-business-name"
                   type="text"
@@ -349,15 +356,19 @@ const Profile: React.FC = () => {
                   maxLength={100}
                 />
 
-                <div className="mt-6 flex justify-end gap-3">
+                <div className="mt-6 flex justify-end gap-3 max-sm:flex-col max-sm:gap-1">
                   <button
                     type="button"
-                    onClick={() => setShowCooperativeNameModal(false)}
+                    onClick={() => {
+                      setShowCooperativeNameModal(false);
+                      setCooperativeBusinessName("");
+                    }}
                     disabled={isUpdatingCooperativeName}
                     className="btn btn-outline"
                   >
                     Cancel
                   </button>
+
                   <button
                     type="submit"
                     disabled={isUpdatingCooperativeName}
